@@ -38,6 +38,28 @@ Window {
         Component.onCompleted: selectFreeMap()
         onSupportedMapTypesChanged: selectFreeMap()
 
+
+        MapItemView {
+            model: MapController.coordinates
+
+            delegate: MapQuickItem {
+                coordinate: modelData
+
+                anchorPoint.x: dot.width / 2
+                anchorPoint.y: dot.height / 2
+
+                sourceItem: Rectangle {
+                    id: dot
+                    width: 14
+                    height: 14
+                    radius: 7
+                    color: "#008000"
+                    border.color: "white"
+                    border.width: 2
+                }
+            }
+        }
+
         PinchHandler {
             id: pinch
             target: null

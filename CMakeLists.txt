@@ -6,13 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
 find_package(Qt6 REQUIRED COMPONENTS Location)
+find_package(Qt6 REQUIRED COMPONENTS Positioning)
 
 qt_standard_project_setup(REQUIRES 6.10)
-
-# Content of downloaded design from Figma to Qt or similar
-if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/importedcontent/CMakeLists.txt")
-    add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/importedcontent)
-endif()
 
 qt_add_executable(appWrower
     main.cpp
@@ -22,22 +18,13 @@ qt_add_qml_module(appWrower
     URI Wrower
     QML_FILES
     Main.qml
-)
-
-# Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
-# If you are developing for iOS or macOS you should consider setting an
-# explicit, fixed bundle identifier manually though.
-set_target_properties(appWrower PROPERTIES
-    #    MACOSX_BUNDLE_GUI_IDENTIFIER com.example.appWrower
-    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-    MACOSX_BUNDLE TRUE
-    WIN32_EXECUTABLE TRUE
+    SOURCES MapController.h
 )
 
 target_link_libraries(appWrower
     PRIVATE Qt6::Quick
     PRIVATE Qt6::Location
+    PRIVATE Qt6::Positioning
 )
 
 install(TARGETS appWrower
