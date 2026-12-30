@@ -10,7 +10,13 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
-#include <iostream>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QHash>
+#include <QPair>
+#include <QVector>
+#include "Bikeinfo.h"
 
 class MapController : public QObject
 {
@@ -22,36 +28,11 @@ class MapController : public QObject
 public:
     explicit MapController(QObject *parent = nullptr) : QObject(parent) {
 
+        QObject::connect(
+            &bikeInfo_, &BikeInfo::bikeLocationsUpdated,
+            this, &MapController::onBikeLocationUpdate);
 
-        QNetworkRequest request {QUrl{"https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_pl/pl/free_bike_status.json"}};
-        request.setHeader(QNetworkRequest::UserAgentHeader, "QtHttpClient/1.0");
-
-        QNetworkReply *reply = manager_.get(request);
-
-        QObject::connect(reply, &QNetworkReply::finished, this, [this, reply]() {
-            if (reply->error() == QNetworkReply::NoError) {
-                QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-                QJsonObject json = doc.object();
-                QJsonValueRef data = json["data"];
-                QJsonArray bikes = data.toObject()["bikes"].toArray();
-
-                for (const auto& elem : bikes)
-                {
-                    const auto elemObject = elem.toObject();
-                    const auto lat = elemObject["lat"].toDouble();
-                    const auto lon = elemObject["lon"].toDouble();
-
-                    coordinates_.emplace_back(lat, lon);
-                }
-                emit coordinatesChanged();
-
-                std::cout << doc.toJson(QJsonDocument::Indented).toStdString() << std::endl;
-            } else {
-                std::cerr << "HTTP GET failed: " << reply->errorString().toStdString() << std::endl;
-            }
-
-            reply->deleteLater();
-        });
+        bikeInfo_.startCollection();
     }
 
     QList<QGeoCoordinate> coordinates() const {
@@ -66,8 +47,15 @@ public:
 signals:
     void coordinatesChanged();
 
+public slots:
+    void onBikeLocationUpdate( QList<QGeoCoordinate> cords) {
+        coordinates_ = cords;
+        emit coordinatesChanged();
+    }
+
 private:
+
+    BikeInfo bikeInfo_;
     QList<QGeoCoordinate> coordinates_;
-    QNetworkAccessManager manager_;
 
 };

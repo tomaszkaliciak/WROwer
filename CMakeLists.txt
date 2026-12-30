@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 REQUIRED COMPONENTS Quick)
 find_package(Qt6 REQUIRED COMPONENTS Location)
 find_package(Qt6 REQUIRED COMPONENTS Positioning)
+find_package(Qt6 REQUIRED COMPONENTS Sql)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -19,12 +20,14 @@ qt_add_qml_module(appWrower
     QML_FILES
     Main.qml
     SOURCES MapController.h
+    Bikeinfo.h Bikeinfo.cpp
 )
 
 target_link_libraries(appWrower
     PRIVATE Qt6::Quick
     PRIVATE Qt6::Location
     PRIVATE Qt6::Positioning
+    PRIVATE Qt6::Sql
 )
 
 install(TARGETS appWrower
