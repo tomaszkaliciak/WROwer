@@ -16,7 +16,7 @@
 #include <QHash>
 #include <QPair>
 #include <QVector>
-#include "Bikeinfo.h"
+#include "BikeInfoDb.h"
 
 class MapController : public QObject
 {
@@ -29,7 +29,7 @@ public:
     explicit MapController(QObject *parent = nullptr) : QObject(parent) {
 
         QObject::connect(
-            &bikeInfo_, &BikeInfo::bikeLocationsUpdated,
+            &bikeInfo_, &BikeInfoDb::bikeLocationsUpdated,
             this, &MapController::onBikeLocationUpdate);
 
         bikeInfo_.startCollection();
@@ -55,7 +55,7 @@ public slots:
 
 private:
 
-    BikeInfo bikeInfo_;
+    BikeInfoDb bikeInfo_;
     QList<QGeoCoordinate> coordinates_;
 
 };

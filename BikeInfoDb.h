@@ -1,5 +1,5 @@
-#ifndef BIKEINFO_H
-#define BIKEINFO_H
+#ifndef BIKEINFODB_H
+#define BIKEINFODB_H
 
 #include <QGeoCoordinate>
 #include <QList>
@@ -17,34 +17,39 @@
 #include <QPair>
 #include <QVector>
 
-
-struct BikeLocationEntry {
-    QString name;
+struct LocationSnapshot {
     double lat;
     double lon;
-    QString vehicleType;
     qint64 lastUpdated;
 };
 
-class BikeInfo : public QObject
+struct TrackedBike {
+    QString name;
+    QString vehicleType;
+    QVector<LocationSnapshot> locations;
+};
+
+class BikeInfoDb : public QObject
 {
     Q_OBJECT
 
 public:
-    explicit BikeInfo(QObject *parent = nullptr) : QObject(parent) {}
+    explicit BikeInfoDb(QObject *parent = nullptr) : QObject(parent) {}
 
     void startCollection();
     void createTablesInDb();
     void openDb();
     void loadCache();
-    bool addBikeEntries(const QVector<BikeLocationEntry>& entries);
+    bool addBikeEntries(const QVector<TrackedBike>& entries);
+    void parseNetworkQueryResult(QNetworkReply* networkReply);
+    void fetchBikes();
+    void startPolling();
 
-private:
-    QNetworkAccessManager manager_;
-    QHash<QPair<QString, QString>, int> bikeIdCache_;
+    private : QNetworkAccessManager manager_;
+    QHash<int, TrackedBike> idToBike_;
 
 signals:
     void bikeLocationsUpdated(QList<QGeoCoordinate> cords);
 };
 
-#endif // BIKEINFO_H
+#endif // BIKEINFODB_H
