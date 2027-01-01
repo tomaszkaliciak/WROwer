@@ -50,7 +50,7 @@ void BikeInfoDb::parseNetworkQueryResult(QNetworkReply* networkReply) {
     QJsonArray bikes = data.toObject()["bikes"].toArray();
 
     QVector<TrackedBike> trackedBikes;
-    QList<QGeoCoordinate> cords;
+
 
     for (const auto& elem : bikes)
     {
@@ -60,19 +60,32 @@ void BikeInfoDb::parseNetworkQueryResult(QNetworkReply* networkReply) {
         const auto lat = elemObject["lat"].toDouble();
         const auto lon = elemObject["lon"].toDouble();
 
-        QGeoCoordinate cord;
-        cord.setLatitude(lat);
-        cord.setLongitude(lon);
-        cords.push_back(cord);
+
         trackedBikes.push_back(TrackedBike{
             .name = bike_id, .vehicleType = vehicleType, .locations = QVector<LocationSnapshot>{{ .lat = lat, .lon = lon, .lastUpdated = timestamp_val}}});
     }
 
+    std::vector<std::pair<QString, std::vector<std::pair<double, double>>>> rawRoutes;
 
-    // std::cout << doc.toJson(QJsonDocument::Indented).toStdString() << std::endl;
 
     addBikeEntries(trackedBikes);
-    emit bikeLocationsUpdated(cords);
+
+    for (const auto& bike : idToBike_.values())
+    {
+        std::vector<std::pair<double, double>> locations;
+
+        for (const auto& location : bike.locations)
+        {
+            locations.emplace_back(location.lon, location.lat);
+        }
+
+        if (locations.size() > 1)
+        {
+            rawRoutes.push_back(std::make_pair(bike.name, locations));
+        }
+    }
+
+    emit bikeLocationsUpdated(rawRoutes);
 }
 
 void BikeInfoDb::openDb() {

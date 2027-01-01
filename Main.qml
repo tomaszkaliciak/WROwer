@@ -13,8 +13,16 @@ Window {
         id: mapPlugin
         name: "osm"
         PluginParameter {
+            name: "osm.mapping.providersrepository.disabled"
+            value: "true"
+        }
+        PluginParameter {
+            name: "osm.mapping.custom.host"
+            value: "https://tile.openstreetmap.org/%z/%x/%y.png"
+        }
+        PluginParameter {
             name: "osm.useragent"
-            value: "MyApp/1.0"
+            value: "Mozilla/5.0 (QtLocation WrowerApp)"
         }
     }
 
@@ -28,7 +36,7 @@ Window {
 
         function selectFreeMap() {
             for (var i = 0; i < supportedMapTypes.length; i++) {
-                if (supportedMapTypes[i].style === MapType.StreetMap) {
+                if (supportedMapTypes[i].style === MapType.CustomMap) {
                     activeMapType = supportedMapTypes[i]
                     break
                 }
@@ -38,27 +46,39 @@ Window {
         Component.onCompleted: selectFreeMap()
         onSupportedMapTypesChanged: selectFreeMap()
 
-
         MapItemView {
-            model: MapController.coordinates
+            model: MapController.routesModel
 
-            delegate: MapQuickItem {
-                coordinate: modelData
-
-                anchorPoint.x: dot.width / 2
-                anchorPoint.y: dot.height / 2
-
-                sourceItem: Rectangle {
-                    id: dot
-                    width: 14
-                    height: 14
-                    radius: 7
-                    color: "#008000"
-                    border.color: "white"
-                    border.width: 2
-                }
+            delegate: MapPolyline {
+                line.width: 4
+                line.color: "#1e88e5"
+                path: model.routePath
             }
         }
+        // MapItemView {
+        //     model: MapController.routesModel
+
+        //     delegate: MapQuickItem {
+        //         coordinate: model.routePath.length > 0 ? model.routePath[0] : QtPositioning.coordinate()
+        //         anchorPoint.x: label.width
+        //         anchorPoint.y: label.height
+
+        //         sourceItem: Rectangle {
+        //             id: label
+        //             width: txt.implicitWidth
+        //             height: txt.implicitHeight
+        //             color: "white"
+        //             border.color: "#1e88e5"
+        //             radius: 1
+
+        //             Text {
+        //                 id: txt
+        //                 anchors.centerIn: parent
+        //                 text: model.name
+        //             }
+        //         }
+        //     }
+        // }
 
         PinchHandler {
             id: pinch

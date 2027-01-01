@@ -22,6 +22,7 @@ qt_add_qml_module(appWrower
     Main.qml
     SOURCES MapController.h
     BikeInfoDb.h BikeInfoDb.cpp
+    RoutesModel.h
 )
 
 target_link_libraries(appWrower

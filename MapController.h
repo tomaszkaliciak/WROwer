@@ -17,13 +17,15 @@
 #include <QPair>
 #include <QVector>
 #include "BikeInfoDb.h"
+#include "RoutesModel.h"
 
 class MapController : public QObject
 {
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
-    Q_PROPERTY(QList<QGeoCoordinate> coordinates READ coordinates NOTIFY coordinatesChanged)
+
+    Q_PROPERTY(RoutesModel* routesModel READ routesModel CONSTANT)
 
 public:
     explicit MapController(QObject *parent = nullptr) : QObject(parent) {
@@ -33,29 +35,22 @@ public:
             this, &MapController::onBikeLocationUpdate);
 
         bikeInfo_.startCollection();
+
     }
 
-    QList<QGeoCoordinate> coordinates() const {
-        return coordinates_;
-    }
 
-    Q_INVOKABLE void addCoordinate(double lat, double lon) {
-        coordinates_.append(QGeoCoordinate(lat, lon));
-        emit coordinatesChanged();
-    }
 
-signals:
-    void coordinatesChanged();
+    RoutesModel* routesModel() {
+        return &routesModel_;
+    }
 
 public slots:
-    void onBikeLocationUpdate( QList<QGeoCoordinate> cords) {
-        coordinates_ = cords;
-        emit coordinatesChanged();
+    void onBikeLocationUpdate(const std::vector<std::pair<QString, std::vector<std::pair<double, double>>>>& rawRoutes) {
+        routesModel_.setRoutes(rawRoutes);
     }
 
 private:
 
     BikeInfoDb bikeInfo_;
-    QList<QGeoCoordinate> coordinates_;
-
+    RoutesModel routesModel_;
 };

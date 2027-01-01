@@ -49,7 +49,7 @@ public:
     QHash<int, TrackedBike> idToBike_;
 
 signals:
-    void bikeLocationsUpdated(QList<QGeoCoordinate> cords);
+    void bikeLocationsUpdated(const std::vector<std::pair<QString, std::vector<std::pair<double, double>>>> rawRoutes);
 };
 
 #endif // BIKEINFODB_H
