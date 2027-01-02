@@ -49,7 +49,8 @@ public:
     QHash<int, TrackedBike> idToBike_;
 
 signals:
-    void bikeLocationsUpdated(const std::vector<std::pair<QString, std::vector<std::pair<double, double>>>> rawRoutes);
+    void bikeRouteUpdated(const std::vector<std::pair<QString, std::vector<std::pair<double, double>>>> rawRoutes);
+    void bikeLocationUpdated(const std::vector<std::pair<QString, std::pair<double, double>>> rawPoints);
 };
 
 #endif // BIKEINFODB_H

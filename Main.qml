@@ -108,6 +108,32 @@ Window {
             }
         }
 
+        MapItemView {
+            model: MapController.markerClusterModel
+
+            delegate: MapQuickItem {
+                coordinate: model.coordinate
+                anchorPoint.x: label3.width / 2
+                anchorPoint.y: label3.height / 2
+
+                sourceItem: Rectangle {
+                    id: label3
+                    width: txt3.implicitWidth
+                    height: txt3.implicitHeight
+                    color: "white"
+                    border.color: "#D2042D"
+                    radius: 1
+
+                    Text {
+                        id: txt3
+                        anchors.centerIn: parent
+                        text: "*R*"
+                    }
+                }
+
+            }
+        }
+
         // MapItemView {
         //     model: MapController.routesModel
 

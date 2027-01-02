@@ -66,7 +66,7 @@ void BikeInfoDb::parseNetworkQueryResult(QNetworkReply* networkReply) {
     }
 
     std::vector<std::pair<QString, std::vector<std::pair<double, double>>>> rawRoutes;
-
+    std::vector<std::pair<QString, std::pair<double, double>>> rawPosition;
 
     addBikeEntries(trackedBikes);
 
@@ -83,9 +83,15 @@ void BikeInfoDb::parseNetworkQueryResult(QNetworkReply* networkReply) {
         {
             rawRoutes.push_back(std::make_pair(bike.name, locations));
         }
+
+        if (not locations.empty())
+        {
+            rawPosition.push_back(std::make_pair(bike.name, locations.back()));
+        }
     }
 
-    emit bikeLocationsUpdated(rawRoutes);
+    emit bikeRouteUpdated(rawRoutes);
+    emit bikeLocationUpdated(rawPosition);
 }
 
 void BikeInfoDb::openDb() {

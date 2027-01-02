@@ -27,14 +27,14 @@ public:
     explicit RoutesModel(QObject *parent = nullptr) : QAbstractListModel(parent) {}
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override {
-        return parent.isValid() ? 0 : static_cast<int>(m_routes.size());
+        return parent.isValid() ? 0 : static_cast<int>(routes_.size());
     }
 
     QVariant data(const QModelIndex &index, int role) const override {
         if (not index.isValid() or index.row() < 0 or index.row() >= rowCount())
             return {};
 
-        const auto &route = m_routes[index.row()];
+        const auto &route = routes_[index.row()];
         switch (role) {
             case NameRole: return route.name;
             case PathRole: return route.path;
@@ -51,8 +51,8 @@ public:
 
     void setRoutes(const std::vector<std::pair<QString, std::vector<std::pair<double, double>>>> &rawRoutes) {
         beginResetModel();
-        m_routes.clear();
-        m_routes.reserve(rawRoutes.size());
+        routes_.clear();
+        routes_.reserve(rawRoutes.size());
 
         for (const auto &[name, coords] : rawRoutes) {
             QVariantList geoPath;
@@ -62,13 +62,13 @@ public:
                 geoPath.append(QVariant::fromValue(QGeoCoordinate(lat, lon)));
             }
 
-            m_routes.push_back({ name, std::move(geoPath) });
+            routes_.push_back({ name, std::move(geoPath) });
         }
         endResetModel();
     }
 
 private:
-    std::vector<RouteData> m_routes;
+    std::vector<RouteData> routes_;
 };
 
 #endif // ROUTESMODEL_H
