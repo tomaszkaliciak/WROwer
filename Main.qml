@@ -55,6 +55,59 @@ Window {
                 path: model.routePath
             }
         }
+
+        MapItemView {
+            model: MapController.routesModel
+
+            delegate: MapQuickItem {
+                coordinate: model.routePath.length > 0 ? model.routePath[0] : QtPositioning.coordinate()
+                anchorPoint.x: label.width / 2
+                anchorPoint.y: label.height / 2
+
+                sourceItem: Rectangle {
+                    id: label
+                    width: txt.implicitWidth
+                    height: txt.implicitHeight
+                    color: "white"
+                    border.color: "#D2042D"
+                    radius: 5
+
+                    Text {
+                        id: txt
+                        anchors.centerIn: parent
+                        text: "*S*"
+                    }
+                }
+
+            }
+        }
+
+        MapItemView {
+            model: MapController.routesModel
+
+            delegate: MapQuickItem {
+                coordinate: model.routePath.length > 0 ? model.routePath[model.routePath.length - 1]  : QtPositioning.coordinate()
+                anchorPoint.x: label2.width / 2
+                anchorPoint.y: label2.height / 2
+
+                sourceItem: Rectangle {
+                    id: label2
+                    width: txt2.implicitWidth
+                    height: txt2.implicitHeight
+                    color: "white"
+                    border.color: "#D2042D"
+                    radius: 5
+
+                    Text {
+                        id: txt2
+                        anchors.centerIn: parent
+                        text: "*E*"
+                    }
+                }
+
+            }
+        }
+
         // MapItemView {
         //     model: MapController.routesModel
 
